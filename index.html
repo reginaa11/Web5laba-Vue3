@@ -69,22 +69,183 @@
 </div>
 
 <script>
-  const { createApp, ref, defineComponent} = Vue
+  const { createApp, ref, computed, watch, onMounted, onUnmounted, defineComponent } = Vue
 
-  // --- ЗАДАНИЕ 1 ---
   const Task1 = defineComponent({
-    // ...
+    data() {
+      return {
+        name: 'Регина'
+      }
+    },
+    template: `
+      <div>
+        <h2>Задача 1. Привет, Vue!</h2>
+        <input v-model="name" placeholder="Введите ваше имя" />
+        <p>Привет, {{ name || 'гость' }}!</p>
+      </div>
+    `
   })
 
-  // --- ЗАДАНИЕ 2 ---
   const Task2 = defineComponent({
-    // ...
+    setup() {
+      const count = ref(0)
+      const increment = () => {
+        count.value++
+      }
+      return { count, increment }
+    },
+    template: `
+      <div>
+        <h2>Задача 2. Реактивный счётчик</h2>
+        <p>Текущее значение: {{ count }}</p>
+        <button @click="increment">Увеличить</button>
+      </div>
+    `
+  })
+
+  const Task3 = defineComponent({
+    setup() {
+      const isVisible = ref(true)
+      const toggleDescription = () => {
+        isVisible.value = !isVisible.value
+      }
+      return { isVisible, toggleDescription }
+    },
+    template: `
+      <div>
+        <h2>Задача 3. Условный рендеринг</h2>
+        <button @click="toggleDescription">Показать/Скрыть описание</button>
+        <p v-if="isVisible">
+          Это скрываемое текстовое описание задачи для проверки условного рендеринга во Vue 3.
+        </p>
+        <p v-else>Описание скрыто.</p>
+      </div>
+    `
+  })
+
+  const Task4 = defineComponent({
+    setup() {
+      const items = ref([
+        { id: 1, title: 'Изучить синтаксис шаблонов и директивы Vue 3' },
+        { id: 2, title: 'Сравнить Options API и Composition API' },
+        { id: 3, title: 'Опубликовать статическую страницу на GitHub Pages' }
+      ])
+      return { items }
+    },
+    template: `
+      <div>
+        <h2>Задача 4. Список элементов</h2>
+        <ul>
+          <li v-for="(item, index) in items" :key="item.id">
+            {{ index + 1 }}. {{ item.title }}
+          </li>
+        </ul>
+      </div>
+    `
+  })
+
+  const Task5 = defineComponent({
+    setup() {
+      const userName = ref('')
+      const userAge = ref('')
+      const records = ref([])
+
+      const addRecord = () => {
+        const cleanName = userName.value.trim()
+        if (!cleanName || userAge.value === '') return
+
+        records.value.push({
+          id: Date.now() + Math.random(),
+          name: cleanName,
+          age: Number(userAge.value)
+        })
+
+        userName.value = ''
+        userAge.value = ''
+      }
+
+      return { userName, userAge, records, addRecord }
+    },
+    template: `
+      <div>
+        <h2>Задача 5. Мини-форма</h2>
+        <form @submit.prevent="addRecord">
+          <input v-model="userName" type="text" placeholder="Имя" required />
+          <input v-model="userAge" type="number" placeholder="Возраст" min="0" required />
+          <button type="submit">Добавить</button>
+        </form>
+        <ul>
+          <li v-for="record in records" :key="record.id">
+            {{ record.name }} — {{ record.age }}
+          </li>
+        </ul>
+      </div>
+    `
+  })
+
+  const Task6 = defineComponent({
+    setup() {
+      const num = ref(2)
+      const square = computed(() => Number(num.value || 0) ** 2)
+      const cube = computed(() => Number(num.value || 0) ** 3)
+      return { num, square, cube }
+    },
+    template: `
+      <div>
+        <h2>Задача 6. Вычисляемые свойства</h2>
+        <input v-model.number="num" type="number" placeholder="Введите число" />
+        <p>Число: {{ num || 0 }}</p>
+        <p>Квадрат: {{ square }}</p>
+        <p>Куб: {{ cube }}</p>
+      </div>
+    `
+  })
+
+  const Task7 = defineComponent({
+    setup() {
+      const currentTime = ref(new Date())
+      let timerId = null
+
+      const formattedTime = computed(() =>
+        currentTime.value.toLocaleTimeString('ru-RU')
+      )
+
+      const greeting = computed(() => {
+        const hour = currentTime.value.getHours()
+        return hour >= 5 && hour < 12 ? 'Доброе утро' : 'Добрый вечер'
+      })
+
+      watch(currentTime, (newTime) => {
+        console.log('Время обновилось:', newTime.toLocaleTimeString('ru-RU'))
+      })
+
+      onMounted(() => {
+        timerId = setInterval(() => {
+          currentTime.value = new Date()
+        }, 1000)
+      })
+
+      onUnmounted(() => {
+        if (timerId !== null) {
+          clearInterval(timerId)
+        }
+      })
+
+      return { formattedTime, greeting }
+    },
+    template: `
+      <div>
+        <h2>Задача 7. Watch и жизненный цикл</h2>
+        <p>{{ greeting }}!</p>
+        <p>Текущее время: {{ formattedTime }}</p>
+      </div>
+    `
   })
 
   createApp({
     setup() {
       const currentTab = ref(0)
-      const tabs = [Task1, Task2, ...]
+      const tabs = [Task1, Task2, Task3, Task4, Task5, Task6, Task7]
       return { currentTab, tabs }
     }
   }).mount('#app')
